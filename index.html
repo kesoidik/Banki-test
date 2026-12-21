@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Первые банки России — Тесты</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --card: #f8fafc;
+      --border: #e2e8f0;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --navy: #0f172a;
+      --text: #1e293b;
+      --muted: #64748b;
+      --soft: #94a3b8;
+      --green: #16a34a;
+      --red: #dc2626;
+      --yellow: #d97706;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+      position: sticky;
+      top: 0;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(8px);
+      z-index: 50;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .logo {
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .logo-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0d9488, #14b8a6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .nav-btn {
+      background: none;
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .nav-btn:hover { border-color: var(--teal); color: var(--teal); }
+
+    /* Views */
+    .view { display: none; padding: 40px 0 80px; }
+    .view.active { display: block; }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 60px 0 40px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: #ecfdf5;
+      color: var(--teal-dark);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-size: 42px;
+      line-height: 1.15;
+      color: var(--navy);
+      margin-bottom: 16px;
+      letter-spacing: -0.5px;
+    }
+
+    .hero p {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 620px;
+      margin: 0 auto 32px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--teal);
+      color: white;
+    }
+
+    .btn-primary:hover { background: var(--teal-dark); }
+
+    .btn-secondary {
+      background: white;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover { border-color: var(--teal); color: var(--teal); }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Cards grid */
+    .section-title {
+      font-size: 24px;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .topic-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topic-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+      border-color: #99f6e4;
+    }
+
+    .topic-img {
+      height: 140px;
+      background: linear-gradient(135deg, #ecfdf5, #ccfbf1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      position: relative;
+    }
+
+    .topic-img .difficulty {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: white;
+      border: 1px solid var(--border);
+    }
+
+    .diff-easy { color: var(--green); }
+    .diff-medium { color: var(--yellow); }
+    .diff-hard { color: var(--red); }
+
+    .topic-body {
+      padding: 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topic-body h3 {
+      font-size: 17px;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .topic-body p {
+      font-size: 14px;
+      color: var(--muted);
+      flex: 1;
+      margin-bottom: 14px;
+    }
+
+    .topic-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--soft);
+    }
+
+    /* Quiz */
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .quiz-progress {
+      flex: 1;
+      min-width: 200px;
+      max-width: 400px;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: var(--cardAlt, #f1f5f9);
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e2e8f0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--teal);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-text {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    .question-num {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--teal);
+      margin-bottom: 10px;
+    }
+
+    .question-text {
+      font-size: 20px;
+      color: var(--navy);
+      margin-bottom: 24px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      transition: 0.15s ease;
+      text-align: left;
+      width: 100%;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .option:hover:not(:disabled) {
+      border-color: var(--teal);
+      background: #f0fdfa;
+    }
+
+    .option.selected {
+      border-color: var(--teal);
+      background: #ecfdf5;
+    }
+
+    .option.correct {
+      border-color: var(--green);
+      background: #f0fdf4;
+    }
+
+    .option.wrong {
+      border-color: var(--red);
+      background: #fef2f2;
+    }
+
+    .option:disabled { cursor: default; }
+
+    .option-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 13px;
+      flex-shrink: 0;
+      color: var(--muted);
+    }
+
+    .option.selected .option-letter,
+    .option.correct .option-letter {
+      background: var(--teal);
+      color: white;
+    }
+
+    .option.wrong .option-letter {
+      background: var(--red);
+      color: white;
+    }
+
+    .quiz-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    /* Result */
+    .result-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px 28px;
+      text-align: center;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .result-score {
+      font-size: 64px;
+      font-weight: 700;
+      color: var(--teal);
+      line-height: 1;
+      margin: 12px 0;
+    }
+
+    .result-label {
+      font-size: 18px;
+      color: var(--navy);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .result-desc {
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .stars {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin: 16px 0 20px;
+    }
+
+    .star {
+      font-size: 32px;
+      cursor: pointer;
+      color: #e2e8f0;
+      transition: 0.15s;
+      user-select: none;
+    }
+
+    .star.active { color: #f59e0b; }
+    .star:hover { transform: scale(1.1); }
+
+    textarea {
+      width: 100%;
+      min-height: 100px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      font-family: inherit;
+      resize: vertical;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--teal);
+    }
+
+    .review-thanks {
+      background: #ecfdf5;
+      color: var(--teal-dark);
+      padding: 14px;
+      border-radius: 12px;
+      margin-top: 16px;
+      display: none;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+      text-align: center;
+      color: var(--soft);
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 28px; }
+      .hero p { font-size: 16px; }
+      .question-text { font-size: 17px; }
+      .question-card { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <div class="logo" onclick="showView('home')">
+        <div class="logo-badge">₽</div>
+        <span>Первые банки России</span>
+      </div>
+      <button class="nav-btn" onclick="showView('topics')" id="navTopicsBtn">Все темы</button>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <section id="view-home" class="view active">
+    <div class="container">
+      <div class="hero">
+        <div class="hero-badge">Интерактивные тесты</div>
+        <h1>Первые банки<br>в России</h1>
+        <p>
+          Добро пожаловать! Здесь вы можете проверить свои знания об истории появления
+          банков в России: от Дворянского и Купеческого банков XVIII века до становления
+          современной банковской системы. Выберите тему и пройдите тест из 10 вопросов.
+        </p>
+        <button class="btn btn-primary" onclick="showView('topics')">
+          Начать тестирование →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOPICS -->
+  <section id="view-topics" class="view">
+    <div class="container">
+      <h2 class="section-title">Выберите тему</h2>
+      <p class="section-sub">10 тем · в каждой по 10 вопросов · после теста — оценка и отзыв</p>
+      <div class="cards-grid" id="topicsGrid"></div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="view-quiz" class="view">
+    <div class="container">
+      <div class="quiz-header">
+        <div>
+          <div style="font-size:13px;color:var(--teal);font-weight:600;" id="quizTopicLabel"></div>
+          <div style="font-size:18px;font-weight:700;color:var(--navy);" id="quizTopicTitle"></div>
+        </div>
+        <div class="quiz-progress">
+          <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:10%"></div></div>
+          <div class="progress-text" id="progressText">Вопрос 1 из 10</div>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-num" id="qNum">Вопрос 1</div>
+        <div class="question-text" id="qText"></div>
+        <div class="options" id="qOptions"></div>
+      </div>
+
+      <div class="quiz-actions">
+        <button class="btn btn-secondary" onclick="showView('topics')">К темам</button>
+        <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>Далее</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="view-result" class="view">
+    <div class="container">
+      <div class="result-card">
+        <div style="font-size:14px;color:var(--muted);font-weight:600;" id="resultTopic"></div>
+        <div class="result-score" id="resultScore">0/10</div>
+        <div class="result-label" id="resultLabel">Ваш результат</div>
+        <div class="result-desc" id="resultDesc"></div>
+
+        <div style="border-top:1px solid var(--border);padding-top:24px;margin-top:8px;">
+          <div style="font-weight:600;color:var(--navy);margin-bottom:4px;">Оцените этот тест</div>
+          <div style="font-size:14px;color:var(--muted);margin-bottom:8px;">Поставьте звёзды и оставьте комментарий</div>
+          <div class="stars" id="stars">
+            <span class="star" data-v="1">★</span>
+            <span class="star" data-v="2">★</span>
+            <span class="star" data-v="3">★</span>
+            <span class="star" data-v="4">★</span>
+            <span class="star" data-v="5">★</span>
+          </div>
+          <textarea id="reviewText" placeholder="Ваш отзыв (необязательно)..."></textarea>
+          <button class="btn btn-primary" style="width:100%;" onclick="submitReview()">Отправить отзыв</button>
+          <div class="review-thanks" id="reviewThanks">Спасибо за отзыв! Ваше мнение поможет улучшить тесты.</div>
+        </div>
+
+        <div style="display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap;">
+          <button class="btn btn-secondary" onclick="restartQuiz()">Пройти ещё раз</button>
+          <button class="btn btn-primary" onclick="showView('topics')">Выбрать другую тему</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      Первые банки России · Тесты по истории · 2026
+    </div>
+  </footer>
+
+  <script>
+    const TOPICS = [
+      {
+        id: 0,
+        title: "Понятие банка",
+        desc: "Что такое банк и банковская система",
+        level: "Лёгкий",
+        diff: "easy",
+        emoji: "🏦",
+        questions: [
+          { q: "Что такое банк?", a: ["Финансово-кредитная организация", "Только хранилище денег", "Государственное министерство", "Биржа ценных бумаг"], c: 0 },
+          { q: "Какая функция НЕ относится к основным функциям банка?", a: ["Привлечение вкладов", "Выдача кредитов", "Производство товаров", "Проведение расчётов"], c: 2 },
+          { q: "Банк выступает посредником между...", a: ["Государством и армией", "Тем, у кого есть свободные деньги, и тем, кому они нужны", "Школами и университетами", "Городами и сёлами"], c: 1 },
+          { q: "Что такое банковская система?", a: ["Один крупный банк страны", "Совокупность банков и кредитных организаций страны", "Только центральный банк", "Сеть банкоматов"], c: 1 },
+          { q: "Сколько уровней обычно имеет банковская система?", a: ["Один", "Два", "Три", "Пять"], c: 1 },
+          { q: "Кто стоит на первом уровне банковской системы?", a: ["Коммерческие банки", "Центральный банк", "Микрофинансовые организации", "Страховые компании"], c: 1 },
+          { q: "Что делает центральный банк?", a: ["Выдаёт кредиты населению", "Регулирует денежно-кредитную политику", "Продаёт продукты", "Строит дороги"], c: 1 },
+          { q: "Кто работает напрямую с физическими и юридическими лицами?", a: ["Только ЦБ", "Коммерческие банки", "Правительство", "Парламент"], c: 1 },
+          { q: "Какой банк является центральным в современной России?", a: ["Сбербанк", "ВТБ", "Центральный банк РФ", "Газпромбанк"], c: 2 },
+          { q: "Банковская система обеспечивает...", a: ["Только хранение золота", "Стабильное функционирование экономики", "Производство оружия", "Строительство заводов"], c: 1 }
+        ]
+      },
+      {
+        id: 1,
+        title: "Предпосылки появления",
+        desc: "Почему банки возникли в России",
+        level: "Лёгкий",
+        diff: "easy",
+        emoji: "📜",
+        questions: [
+          { q: "К какому периоду относятся предпосылки появления банков в России?", a: ["X–XI века", "XVII–XVIII века", "XX век", "XV век"], c: 1 },
+          { q: "Что стало одной из ключевых предпосылок появления банков?", a: ["Развитие торговли", "Изобретение компьютера", "Отмена крепостного права", "Появление интернета"], c: 0 },
+          { q: "Кто до появления банков чаще всего давал займы?", a: ["Государство", "Ростовщики и частные лица", "Церковь только", "Иностранные банки"], c: 1 },
+          { q: "Чем отличались займы ростовщиков?", a: ["Низкими процентами", "Высокими процентами и нестабильностью", "Бесплатностью", "Только для крестьян"], c: 1 },
+          { q: "Какой правитель активно проводил экономические реформы, повлиявшие на финансы?", a: ["Иван Грозный", "Пётр I", "Николай II", "Александр III"], c: 1 },
+          { q: "Зачем государству были нужны банки?", a: ["Только для развлечений", "Для финансирования войн, строительства и реформ", "Для продажи земли", "Для обучения детей"], c: 1 },
+          { q: "Откуда Россия заимствовала опыт организации банков?", a: ["Из Китая", "Из Европы", "Из Америки", "Из Африки"], c: 1 },
+          { q: "Что усложняло использование только наличных денег?", a: ["Они были слишком красивыми", "Неудобство и риск при больших расчётах", "Их было слишком много", "Они не существовали"], c: 1 },
+          { q: "Рост городов привёл к...", a: ["Упрощению хозяйства", "Усложнению хозяйственных связей", "Отмене торговли", "Закрытию рынков"], c: 1 },
+          { q: "В каком веке начали формироваться первые банковские учреждения в России?", a: ["XVI", "XVII", "XVIII", "XIX"], c: 2 }
+        ]
+      },
+      {
+        id: 2,
+        title: "Банки 1754 года",
+        desc: "Дворянский и Купеческий банки",
+        level: "Средний",
+        diff: "medium",
+        emoji: "🏛️",
+        questions: [
+          { q: "В каком году были учреждены Дворянский и Купеческий банки?", a: ["1700", "1754", "1769", "1817"], c: 1 },
+          { q: "По чьей инициативе созданы эти банки?", a: ["Петра I", "Елизаветы Петровны", "Екатерины II", "Александра I"], c: 1 },
+          { q: "Кому выдавал кредиты Дворянский заёмный банк?", a: ["Крестьянам", "Дворянам под залог имений", "Всем жителям", "Только купцам"], c: 1 },
+          { q: "На что ориентировался Купеческий банк?", a: ["На крестьян", "На торговое сословие", "На армию", "На духовенство"], c: 1 },
+          { q: "Какой была главная цель создания этих банков?", a: ["Выпуск бумажных денег", "Кредиты на лучших условиях, чем у ростовщиков", "Строительство заводов", "Обучение дворян"], c: 1 },
+          { q: "Что шло в залог в Дворянском банке?", a: ["Только золото", "Имения (земли и крестьяне)", "Корабли", "Книги"], c: 1 },
+          { q: "Какая проблема была у первых банков?", a: ["Слишком много клиентов", "Слабый контроль возврата кредитов", "Низкие проценты", "Избыток капитала"], c: 1 },
+          { q: "Откуда брали деньги эти банки?", a: ["Из вкладов населения", "Из казны", "Из-за границы", "От церкви"], c: 1 },
+          { q: "Какой характер носили первые банки России?", a: ["Частный", "Государственный", "Иностранный", "Кооперативный"], c: 1 },
+          { q: "Что снижало эффективность первых банков?", a: ["Высокая прибыль", "Невозврат значительной части займов", "Слишком строгий контроль", "Большое число отделений"], c: 1 }
+        ]
+      },
+      {
+        id: 3,
+        title: "Ассигнационные банки",
+        desc: "Бумажные деньги при Екатерине II",
+        level: "Средний",
+        diff: "medium",
+        emoji: "💵",
+        questions: [
+          { q: "В каком году созданы ассигнационные банки?", a: ["1754", "1769", "1817", "1860"], c: 1 },
+          { q: "При каком правителе появились ассигнационные банки?", a: ["Елизавета Петровна", "Екатерина II", "Павел I", "Александр I"], c: 1 },
+          { q: "Где были созданы ассигнационные банки?", a: ["Только в Москве", "В Москве и Санкт-Петербурге", "Только в Петербурге", "Во всех губерниях"], c: 1 },
+          { q: "Что было основной функцией ассигнационных банков?", a: ["Выдача кредитов дворянам", "Выпуск бумажных денег — ассигнаций", "Хранение золота", "Торговля зерном"], c: 1 },
+          { q: "Чему способствовали ассигнации?", a: ["Усложнению расчётов", "Упрощению денежного обращения", "Отмене торговли", "Росту цен на хлеб только"], c: 1 },
+          { q: "К чему привёл чрезмерный выпуск ассигнаций?", a: ["К росту их стоимости", "К обесцениванию", "К отмене банков", "К войне"], c: 1 },
+          { q: "Ассигнации — это...", a: ["Металлические монеты", "Бумажные деньги", "Векселя купцов", "Акции банков"], c: 1 },
+          { q: "Кто контролировал выпуск ассигнаций?", a: ["Частные банкиры", "Государство", "Иностранные инвесторы", "Купцы"], c: 1 },
+          { q: "Какую проблему вызвало обесценивание ассигнаций?", a: ["Укрепление валюты", "Финансовую нестабильность", "Рост вкладов", "Открытие новых банков"], c: 1 },
+          { q: "Ассигнационные банки заложили основу для...", a: ["Отмены денег", "Развития денежной системы страны", "Запрета торговли", "Частных банков сразу"], c: 1 }
+        ]
+      },
+      {
+        id: 4,
+        title: "Дворянский банк",
+        desc: "Кредиты помещикам под залог имений",
+        level: "Средний",
+        diff: "medium",
+        emoji: "🏰",
+        questions: [
+          { q: "Какой тип ссуд выдавал Дворянский банк?", a: ["Краткосрочные на день", "Долгосрочные под залог имений", "Беспроцентные всем", "Только в золоте"], c: 1 },
+          { q: "От чего зависел размер кредита?", a: ["От возраста заёмщика", "От стоимости залога", "От цвета дома", "От числа детей"], c: 1 },
+          { q: "Как часто оценивали имения?", a: ["Очень тщательно", "Часто формально", "Только иностранцами", "По рыночной цене всегда"], c: 1 },
+          { q: "На что дворяне тратили полученные деньги?", a: ["Только на войну", "Хозяйство, строительство, долги, иногда личные нужды", "Только на учёбу", "Только на благотворительность"], c: 1 },
+          { q: "Почему банк имел финансовые трудности?", a: ["Из-за слишком высоких процентов", "Из-за невозврата кредитов и слабого контроля", "Из-за избытка денег", "Из-за запрета государства"], c: 1 },
+          { q: "Сравнительно с ростовщиками проценты Дворянского банка были...", a: ["Выше", "Ниже", "Такими же", "Нулевыми"], c: 1 },
+          { q: "Кто финансировал Дворянский банк?", a: ["Сами дворяне", "Казна", "Иностранные банки", "Крестьяне"], c: 1 },
+          { q: "Что входило в залог кроме земли?", a: ["Только мебель", "Крепостные крестьяне", "Только лошади", "Ничего"], c: 1 },
+          { q: "Был ли у банка эффективный механизм взыскания долгов?", a: ["Да, очень строгий", "Нет, механизм был слабым", "Долги прощали сразу", "Долги передавали церкви"], c: 1 },
+          { q: "К чему привело накопление задолженностей?", a: ["К закрытию всех банков навсегда", "К необходимости реформ кредитования", "К отмене дворянства", "К войне с Турцией"], c: 1 }
+        ]
+      },
+      {
+        id: 5,
+        title: "Купеческий банк",
+        desc: "Кредитование торговли",
+        level: "Средний",
+        diff: "medium",
+        emoji: "🛒",
+        questions: [
+          { q: "Какой тип кредитования был у Купеческого банка?", a: ["Долгосрочный под имения", "Краткосрочный для торговых операций", "Бессрочный", "Только ипотека"], c: 1 },
+          { q: "На что купцы брали ссуды?", a: ["На покупку дворцов", "На закупку товаров и организацию перевозок", "На войну", "На учёбу за границей"], c: 1 },
+          { q: "Чем обеспечение в Купеческом банке отличалось от Дворянского?", a: ["Только золотом", "Более гибкими формами: товар, обязательства", "Только землёй", "Ничем"], c: 1 },
+          { q: "Чему способствовал Купеческий банк?", a: ["Замедлению торговли", "Ускорению оборота капитала", "Отмене торговли", "Росту налогов только"], c: 1 },
+          { q: "Какая проблема была общей для обоих банков?", a: ["Слишком много капитала", "Риски невозврата и ограниченные ресурсы", "Отсутствие клиентов", "Запрет государства"], c: 1 },
+          { q: "Кто контролировал Купеческий банк?", a: ["Сами купцы", "Государство", "Иностранные державы", "Церковь"], c: 1 },
+          { q: "Купеческий банк работал в основном с...", a: ["Крестьянами", "Торговым сословием", "Солдатами", "Учителями"], c: 1 },
+          { q: "Почему банк зависел от казны?", a: ["Потому что не привлекал вклады системно", "Потому что был частным", "Потому что работал только ночью", "Потому что не выдавал кредиты"], c: 0 },
+          { q: "Важная функция Купеческого банка — ...", a: ["Выпуск ассигнаций", "Содействие развитию коммерческих связей", "Обучение дворян", "Строительство дорог"], c: 1 },
+          { q: "Итог деятельности обоих банков показал необходимость...", a: ["Отмены банков", "Более строгого контроля и продуманной политики", "Только частных банков сразу", "Запрета кредитов"], c: 1 }
+        ]
+      },
+      {
+        id: 6,
+        title: "Роль государства",
+        desc: "Почему банки создавало государство",
+        level: "Средний",
+        diff: "medium",
+        emoji: "⚖️",
+        questions: [
+          { q: "Кто был главным инициатором создания первых банков в России?", a: ["Частные купцы", "Государственная власть", "Иностранные инвесторы", "Крестьяне"], c: 1 },
+          { q: "Чем Россия отличалась от Европы в создании банков?", a: ["Банки появились раньше", "Банки создавались сверху, а не частной инициативой", "Банков не было", "Банки были только иностранными"], c: 1 },
+          { q: "Для каких задач государство использовало банки?", a: ["Только для развлечений", "Финансирование армии, реформ, промышленности, торговли", "Только для подарков", "Только для церкви"], c: 1 },
+          { q: "Кто определял структуру и функции первых банков?", a: ["Клиенты", "Государство (монархи)", "Случайный выбор", "Иностранные советники только"], c: 1 },
+          { q: "Кредитование дворянства и купечества было также...", a: ["Только экономической мерой", "Экономической и социальной мерой", "Наказанием", "Временной акцией на год"], c: 1 },
+          { q: "Что находилось под полным контролем государства?", a: ["Только частные лавки", "Введение бумажных денег и ассигнационные банки", "Только сельское хозяйство", "Только школы"], c: 1 },
+          { q: "Какой была проблема раннего государственного контроля?", a: ["Он был слишком жёстким", "Он был недостаточно эффективным", "Его не было совсем", "Он мешал войнам"], c: 1 },
+          { q: "С течением времени роль государства...", a: ["Исчезала", "Усиливалась", "Оставалась нулевой", "Перешла к крестьянам"], c: 1 },
+          { q: "Государственное участие ограничивало...", a: ["Только войну", "Развитие частной инициативы и конкуренции", "Только торговлю хлебом", "Строительство церквей"], c: 1 },
+          { q: "Главный итог государственного участия:", a: ["Банки так и не появились", "Созданы первые банки и заложена основа системы", "Отменены все кредиты", "Россия отказалась от денег"], c: 1 }
+        ]
+      },
+      {
+        id: 7,
+        title: "Банки в XIX веке",
+        desc: "От казённых банков к системе",
+        level: "Сложный",
+        diff: "hard",
+        emoji: "📈",
+        questions: [
+          { q: "Что характеризует XIX век в развитии банков России?", a: ["Полный отказ от банков", "Переход к более сложной финансовой системе", "Только война", "Закрытие всех банков"], c: 1 },
+          { q: "В каком году создан Государственный коммерческий банк?", a: ["1754", "1769", "1817", "1860"], c: 2 },
+          { q: "Какова была задача Гос. коммерческого банка 1817 г.?", a: ["Выпуск ассигнаций", "Развитие торгового кредита", "Кредиты только дворянам", "Хранение золота"], c: 1 },
+          { q: "В каком году создан Государственный банк?", a: ["1817", "1860", "1754", "1900"], c: 1 },
+          { q: "При каком императоре прошли реформы 1860-х, повлиявшие на банки?", a: ["Николай I", "Александр II", "Александр III", "Павел I"], c: 1 },
+          { q: "Что появилось во второй половине XIX века?", a: ["Только ростовщики", "Акционерные коммерческие банки", "Только ассигнации", "Запрет кредитов"], c: 1 },
+          { q: "Чему способствовали банки во второй половине XIX века?", a: ["Только сельскому хозяйству", "Кредитованию промышленности и железных дорог", "Отмене торговли", "Закрытию фабрик"], c: 1 },
+          { q: "Какие специализированные банки появились?", a: ["Только военные", "Земельные и ипотечные", "Только школьные", "Только церковные"], c: 1 },
+          { q: "К концу XIX века система включала...", a: ["Только один банк", "Госбанк, коммерческие и специализированные банки", "Только иностранные банки", "Ничего"], c: 1 },
+          { q: "Несмотря на развитие, система оставалась...", a: ["Полностью независимой", "Во многом зависимой от государства", "Только частной", "Только крестьянской"], c: 1 }
+        ]
+      },
+      {
+        id: 8,
+        title: "Особенности первых банков",
+        desc: "Чем российские банки отличались",
+        level: "Сложный",
+        diff: "hard",
+        emoji: "🔍",
+        questions: [
+          { q: "Чем первые российские банки отличались от европейских?", a: ["Они были только частными", "Они были целиком государственными", "Они появились раньше", "Они работали без денег"], c: 1 },
+          { q: "Для кого создавались первые банки?", a: ["Для всех подряд", "Под конкретные сословия", "Только для иностранцев", "Только для крестьян"], c: 1 },
+          { q: "Привлекали ли первые банки вклады населения?", a: ["Да, активно", "Практически нет", "Только от детей", "Только в золоте"], c: 1 },
+          { q: "По сути первые банки были...", a: ["Рыночными посредниками", "Казёнными кредитными кассами", "Частными корпорациями", "Биржами"], c: 1 },
+          { q: "Как оценивали дворянские имения?", a: ["По реальной доходности всегда", "Часто формально, по числу крепостных душ", "По площади дворца", "По цвету стен"], c: 1 },
+          { q: "Какой набор операций был у первых банков?", a: ["Очень широкий", "Крайне ограниченный", "Только переводы за границу", "Только страхование"], c: 1 },
+          { q: "От чего зависели первые банки?", a: ["От воли клиентов", "От политической воли монарха", "От курса доллара", "От погоды"], c: 1 },
+          { q: "Часто кредиты получали...", a: ["Случайные люди с улицы", "Приближённые ко двору", "Только крестьяне", "Только учителя"], c: 1 },
+          { q: "Первые банки были скорее...", a: ["Рыночными институтами", "Инструментом государственной политики", "Частными клубами", "Школами"], c: 1 },
+          { q: "Когда начали появляться частные банки, работавшие по иным принципам?", a: ["В начале XVIII века", "К концу XIX века", "В XVI веке", "В XXI веке"], c: 1 }
+        ]
+      },
+      {
+        id: 9,
+        title: "Значение и итоги",
+        desc: "Что дали первые банки стране",
+        level: "Лёгкий",
+        diff: "easy",
+        emoji: "✅",
+        questions: [
+          { q: "Какую важную роль сыграли первые банки?", a: ["Отменили деньги", "Ввели государственное кредитование", "Запретили торговлю", "Закрыли все рынки"], c: 1 },
+          { q: "Чем банки были лучше ростовщиков?", a: ["Более высокими процентами", "Более доступными займами", "Отсутствием денег", "Запретом кредитов"], c: 1 },
+          { q: "Кого поддержали первые банки?", a: ["Только крестьян", "Дворянство и купечество", "Только армию", "Только церковь"], c: 1 },
+          { q: "Что заложили первые банки?", a: ["Основу для отмены банков", "Основу банковской системы России", "Основу для запрета торговли", "Ничего"], c: 1 },
+          { q: "Опыт первых банков учли при создании...", a: ["Армии", "Государственного банка в 1860 году", "Школ", "Флота"], c: 1 },
+          { q: "Главный недостаток первых банков:", a: ["Слишком строгий контроль", "Слабый контроль возврата и формальная оценка залогов", "Избыток капитала", "Слишком много отделений"], c: 1 },
+          { q: "Появились ли банки в России раньше, чем в Европе?", a: ["Да", "Нет, с большим отставанием", "Одновременно", "На 500 лет раньше"], c: 1 },
+          { q: "Под чьим контролем развивались первые банки?", a: ["Под контролем купцов", "Под жёстким контролем государства", "Без всякого контроля", "Под контролем крестьян"], c: 1 },
+          { q: "Ассигнационные банки важны тем, что...", a: ["Отменили бумажные деньги", "Стали этапом развития денежной системы", "Запретили монеты", "Закрыли торговлю"], c: 1 },
+          { q: "Главный вывод: первые банки...", a: ["Были бесполезны", "При всех недостатках заложили основу системы", "Привели к отмене государства", "Существовали только год"], c: 1 }
+        ]
+      }
+    ];
+
+    let currentTopic = null;
+    let currentQ = 0;
+    let score = 0;
+    let answered = false;
+    let selectedRating = 0;
+
+    function showView(name) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + name).classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    function renderTopics() {
+      const grid = document.getElementById("topicsGrid");
+      grid.innerHTML = TOPICS.map(t => `
+        <div class="topic-card" onclick="startQuiz(${t.id})">
+          <div class="topic-img">
+            <span>${t.emoji}</span>
+            <span class="difficulty diff-${t.diff}">${t.level}</span>
+          </div>
+          <div class="topic-body">
+            <h3>${t.title}</h3>
+            <p>${t.desc}</p>
+            <div class="topic-meta">
+              <span>10 вопросов</span>
+              <span style="color:var(--teal);font-weight:600;">Начать →</span>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function startQuiz(id) {
+      currentTopic = TOPICS[id];
+      currentQ = 0;
+      score = 0;
+      answered = false;
+      selectedRating = 0;
+      document.getElementById("quizTopicLabel").textContent = currentTopic.level;
+      document.getElementById("quizTopicTitle").textContent = currentTopic.title;
+      showView("quiz");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const qs = currentTopic.questions;
+      const item = qs[currentQ];
+      answered = false;
+      document.getElementById("nextBtn").disabled = true;
+      document.getElementById("nextBtn").textContent = currentQ === qs.length - 1 ? "Завершить" : "Далее";
+      document.getElementById("qNum").textContent = "Вопрос " + (currentQ + 1);
+      document.getElementById("qText").textContent = item.q;
+      document.getElementById("progressFill").style.width = ((currentQ + 1) / qs.length * 100) + "%";
+      document.getElementById("progressText").textContent = "Вопрос " + (currentQ + 1) + " из " + qs.length;
+
+      const letters = ["A", "B", "C", "D"];
+      document.getElementById("qOptions").innerHTML = item.a.map((opt, i) => `
+        <button class="option" onclick="selectOption(${i})" id="opt${i}">
+          <span class="option-letter">${letters[i]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join("");
+    }
+
+    function selectOption(i) {
+      if (answered) return;
+      answered = true;
+      const item = currentTopic.questions[currentQ];
+      const buttons = document.querySelectorAll(".option");
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === item.c) btn.classList.add("correct");
+        if (idx === i && i !== item.c) btn.classList.add("wrong");
+        if (idx === i) btn.classList.add("selected");
+      });
+      if (i === item.c) score++;
+      document.getElementById("nextBtn").disabled = false;
+    }
+
+    function nextQuestion() {
+      if (!answered) return;
+      if (currentQ < currentTopic.questions.length - 1) {
+        currentQ++;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      const total = currentTopic.questions.length;
+      const pct = Math.round(score / total * 100);
+      let label = "Нужно подтянуть";
+      let desc = "Попробуйте пройти тест ещё раз — материал закрепится лучше.";
+      if (pct >= 90) { label = "Отлично!"; desc = "Вы отлично знаете эту тему. Так держать!"; }
+      else if (pct >= 70) { label = "Хорошо"; desc = "Хороший результат. Можно повторить сложные моменты."; }
+      else if (pct >= 50) { label = "Неплохо"; desc = "Есть база, но стоит повторить материал."; }
+
+      document.getElementById("resultTopic").textContent = currentTopic.title;
+      document.getElementById("resultScore").textContent = score + "/" + total;
+      document.getElementById("resultLabel").textContent = label;
+      document.getElementById("resultDesc").textContent = desc + " (" + pct + "%)";
+
+      // reset review
+      selectedRating = 0;
+      document.querySelectorAll(".star").forEach(s => s.classList.remove("active"));
+      document.getElementById("reviewText").value = "";
+      document.getElementById("reviewThanks").style.display = "none";
+
+      showView("result");
+    }
+
+    function restartQuiz() {
+      startQuiz(currentTopic.id);
+    }
+
+    // Stars
+    document.getElementById("stars").addEventListener("click", (e) => {
+      const star = e.target.closest(".star");
+      if (!star) return;
+      selectedRating = Number(star.dataset.v);
+      document.querySelectorAll(".star").forEach(s => {
+        s.classList.toggle("active", Number(s.dataset.v) <= selectedRating);
+      });
+    });
+
+    function submitReview() {
+      if (selectedRating === 0) {
+        alert("Поставьте оценку от 1 до 5 звёзд");
+        return;
+      }
+      // Store in localStorage
+      const reviews = JSON.parse(localStorage.getItem("bankReviews") || "[]");
+      reviews.push({
+        topic: currentTopic.title,
+        rating: selectedRating,
+        comment: document.getElementById("reviewText").value.trim(),
+        score: score,
+        date: new Date().toISOString()
+      });
+      localStorage.setItem("bankReviews", JSON.stringify(reviews));
+      document.getElementById("reviewThanks").style.display = "block";
+    }
+
+    // Init
+    renderTopics();
+  </script>
+</body>
+</html>
